@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/browse/{{ db_id }}" class="back-link">&larr; {{ db_file }}</a>
+<h1>{{ table_name }}</h1>
+<p class="row-count">{{ total_rows }} row(s)</p>
+<form method="get" id="search-form" class="search-bar">
+    <input type="text" name="search" value="{{ search }}" placeholder="Search all columns...">
+    {% if sort_col %}
+    <input type="hidden" name="sort_col" value="{{ sort_col }}">
+    <input type="hidden" name="sort_dir" value="{{ sort_dir }}">
+    {% endif %}
+    <button type="submit" class="btn">Search</button>
+    {% if search %}
+    <a href="/browse/{{ db_id }}/{{ table_name }}" class="btn btn-secondary">Clear</a>
+    {% endif %}
+</form>
+<div class="table-wrap">
+<table>
+    <thead>
+        <tr>
+            {% for col in columns %}
+            <th>
+                {% set col_name = col[1] %}
+                {% if sort_col == col_name %}
+                    {% set next_dir = 'desc' if sort_dir == 'asc' else 'asc' %}
+                {% else %}
+                    {% set next_dir = 'asc' %}
+                {% endif %}
+                <a href="?sort_col={{ col_name }}&sort_dir={{ next_dir }}{% if search %}&search={{ search }}{% endif %}" class="sort-link">
+                    {{ col_name }}
+                    {% if sort_col == col_name %}
+                        <span class="sort-indicator">{{ '&#9650;' if sort_dir == 'asc' else '&#9660;' }}</span>
+                    {% endif %}
+                </a>
+            </th>
+            {% endfor %}
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            {% for col in columns %}
+            <td>{{ row[col[1]] | format_value }}</td>
+            {% endfor %}
+            <td class="actions">
+                <button class="btn btn-small" onclick='openEditModal({{ db_id | tojson }}, {{ table_name | tojson }}, {{ pk | tojson }}, {{ row[pk] | tojson }})'>Edit</button>
+                <button class="btn btn-small btn-danger" onclick='openDeleteModal({{ pk | tojson }}, {{ row[pk] | tojson }})'>Delete</button>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% if total_pages > 1 %}
+<div class="pagination">
+    {% if page > 1 %}
+    <a href="?page={{ page - 1 }}{% if search %}&search={{ search }}{% endif %}{% if sort_col %}&sort_col={{ sort_col }}&sort_dir={{ sort_dir }}{% endif %}" class="btn btn-small">&laquo; Previous</a>
+    {% endif %}
+    <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
+    {% if page < total_pages %}
+    <a href="?page={{ page + 1 }}{% if search %}&search={{ search }}{% endif %}{% if sort_col %}&sort_col={{ sort_col }}&sort_dir={{ sort_dir }}{% endif %}" class="btn btn-small">Next &raquo;</a>
+    {% endif %}
+</div>
+{% endif %}
+<div id="edit-modal" class="modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeEditModal()">&times;</button>
+        <h2>Edit Row</h2>
+        <form id="edit-form" method="post">
+            <div id="edit-form-fields"></div>
+            <input type="hidden" name="_pk_col" id="edit-pk-col">
+            <input type="hidden" name="_pk_val" id="edit-pk-val">
+            <div class="form-actions">
+                <button type="submit" class="btn">Save</button>
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div id="delete-modal" class="modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeDeleteModal()">&times;</button>
+        <h2>Delete Row</h2>
+        <p class="confirm-text">Are you sure you want to delete this row?</p>
+        <form id="delete-form" method="post" action="/browse/{{ db_id }}/{{ table_name }}/delete">
+            <input type="hidden" name="pk_col" id="delete-pk-col">
+            <input type="hidden" name="pk_val" id="delete-pk-val">
+            <div class="form-actions">
+                <button type="submit" class="btn">Delete</button>
+                <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    function openEditModal(dbId, tableName, pkCol, pkVal) {
+        document.getElementById('edit-pk-col').value = pkCol;
+        document.getElementById('edit-pk-val').value = pkVal;
+        document.getElementById('edit-form').action = '/browse/' + encodeURIComponent(dbId) + '/' + encodeURIComponent(tableName) + '/edit';
+        fetch('/api/' + encodeURIComponent(dbId) + '/' + encodeURIComponent(tableName) + '/row?pk_col=' + encodeURIComponent(pkCol) + '&pk_val=' + encodeURIComponent(pkVal))
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                var fieldsDiv = document.getElementById('edit-form-fields');
+                fieldsDiv.innerHTML = '';
+                for (var key in data) {
+                    if (data.hasOwnProperty(key) && key !== pkCol) {
+                        var label = document.createElement('label');
+                        label.textContent = key;
+                        var input = document.createElement('input');
+                        input.name = key;
+                        input.value = data[key] === null ? '' : data[key];
+                        fieldsDiv.appendChild(label);
+                        fieldsDiv.appendChild(input);
+                    }
+                }
+                document.getElementById('edit-modal').classList.add('open');
+            });
+    }
+    function closeEditModal() {
+        document.getElementById('edit-modal').classList.remove('open');
+    }
+    document.getElementById('edit-modal').addEventListener('click', function(e) {
+        if (e.target === document.querySelector('.modal-backdrop')) {
+            closeEditModal();
+        }
+    });
+    function openDeleteModal(pkCol, pkVal) {
+        document.getElementById('delete-pk-col').value = pkCol;
+        document.getElementById('delete-pk-val').value = pkVal;
+        document.getElementById('delete-modal').classList.add('open');
+    }
+    function closeDeleteModal() {
+        document.getElementById('delete-modal').classList.remove('open');
+    }
+    document.getElementById('delete-modal').addEventListener('click', function(e) {
+        if (e.target === document.querySelector('#delete-modal .modal-backdrop')) {
+            closeDeleteModal();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/" class="back-link">&larr; Home</a>
+<h1>{{ db_file }}</h1>
+<h2>Tables</h2>
+{% if tables %}
+<table>
+    <thead>
+        <tr>
+            <th>Table Name</th>
+            <th>Rows</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for table in tables %}
+        <tr>
+            <td>{{ table.name }}</td>
+            <td>{{ table.rows }}</td>
+            <td><a href="/browse/{{ db_id }}/{{ table.name }}" class="btn btn-small">View</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty">No tables found in this database.</p>
+{% endif %}
+<div class="db-actions">
+    <a href="/download/{{ db_id }}" class="btn">Download Database</a>
+</div>
+{% endblock %}

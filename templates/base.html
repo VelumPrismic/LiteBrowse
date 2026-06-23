@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiteBrowse</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="grain"></div>
+    <nav>
+        <a href="/" class="brand">LiteBrowse</a>
+        <span class="tagline">Interactive SQL Database Explorer</span>
+    </nav>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <footer>
+        <p class="contact-text">Find me on <a target="_blank" href="https://github.com/VelumPrismic">GitHub</a>, <a href="#" class="discord-link">Discord</a></p>
+        <p class="footer-note">Made by VelumPrismic &mdash; Built with FastAPI &middot; SQLite &middot; Python</p>
+    </footer>
+    <div id="toast"></div>
+    <script>
+        const DISCORD_USERNAME = 'VelumPrismic';
+        const toast = document.getElementById('toast');
+        document.querySelectorAll('.discord-link').forEach(function(el) {
+            el.addEventListener('click', function(e) {
+                e.preventDefault();
+                navigator.clipboard.writeText(DISCORD_USERNAME).then(function() {
+                    toast.textContent = 'Copied my discord username to clipboard (' + DISCORD_USERNAME + ')';
+                    toast.classList.add('show');
+                    setTimeout(function() { toast.classList.remove('show'); }, 2500);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
