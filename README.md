@@ -1,4 +1,4 @@
-# LiteBrowse
+ # LiteBrowse
 
 A web-based interactive SQLite database explorer. Upload `.db` / `.sqlite` / `.sqlite3` files and browse, search, sort, edit, and delete rows through a dark-themed browser UI.
 
@@ -41,12 +41,6 @@ Here's what you can do with this app:
 - **Dynamic Schema Inspection**: Querying `sqlite_master` to discover tables and `PRAGMA table_info` for column metadata, primary keys, and data types at runtime.
 - **Pagination & Search**: Building dynamic parameterized SQL queries with `LIMIT`/`OFFSET` for pagination and `LIKE`-based cross-column search.
 - **Thread Safety**: Using separate connections per request since SQLite is not designed for concurrent writes from a single connection.
-
-### Frontend UX
-
-- **Vanilla JavaScript Modals**: Building edit, delete, and confirmation dialogs without any framework -- using CSS classes, event delegation, and backdrop click-to-close.
-- **Dark Theme Design**: Custom CSS with monospace typography, film grain overlay, smooth animations (`fadeIn`, `slideDown`, `pulse`), and responsive layout.
-- **Drag-and-Drop Upload**: Native HTML5 drag-and-drop with visual feedback and a pulsing border animation.
 
 ## Running the Project
 
